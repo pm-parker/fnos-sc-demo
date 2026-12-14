@@ -252,7 +252,7 @@
     </svg>
     <div class="brand">
       <h1>飞牛安全中心</h1><span class="ver">V2.0 DEMO</span>
-      <div class="slogan">Elastic Defend 防护引擎 · 全球领先的 NAS 威胁检测能力</div>
+      <div class="slogan">本地防护引擎 · 全部能力免费开放，无需任何授权</div>
     </div>
     <div class="spacer"></div>
     <div class="win-btns">
@@ -295,8 +295,8 @@
 
         <div class="engine-row">
           <span class="st"><svg class="ico"><use href="#i-db"/></svg>引擎状态：</span>
-          <span class="st ok"><svg class="ico"><use href="#i-check"/></svg>本地 Elastic Defend 引擎已开启</span>
-          <span class="st ok"><svg class="ico"><use href="#i-cloud"/></svg>云查杀连接正常</span>
+          <span class="st ok"><svg class="ico"><use href="#i-check"/></svg>本地防护引擎已开启</span>
+          <span class="st ok"><svg class="ico"><use href="#i-db"/></svg>规则库 2026.12.14 · 8 条生效</span>
           <span class="spacer" style="flex:1"></span>
           <a id="engineRetry">重试连接</a>
         </div>
@@ -312,7 +312,7 @@
       <!-- ===== 页2：实时保护 ===== -->
       <div class="page" id="pg-realtime">
         <div class="status-line"><svg class="ico"><use href="#i-check"/></svg>
-          <span><b>7 / 7</b> 防护模块运行中，实时保护已全面开启。</span></div>
+          <span id="modSummary"><b>2 / 2</b> 防护模块运行中，实时保护已全面开启。</span></div>
         <div class="sec-title"><svg class="ico"><use href="#i-bolt"/></svg>防护模块 <span class="count">点击开关可启停</span></div>
         <div class="grid" id="modGrid"></div>
       </div>
@@ -356,7 +356,7 @@
         <div class="sec-title"><svg class="ico"><use href="#i-bug"/></svg>专杀工具库</div>
         <div class="grid">
           <div class="mod-card"><div class="ico-wrap" style="background:var(--red-soft);color:var(--red)"><svg class="ico" style="width:18px;height:18px"><use href="#i-bug"/></svg></div>
-            <div class="info"><div class="name">勒索病毒专杀</div><div class="desc">锁定加密行为即时回滚 · 支持 .locked 后缀族</div></div>
+            <div class="info"><div class="name">勒索病毒专杀</div><div class="desc">扫描加密后缀文件与勒索备注 · 定位感染源</div></div>
             <button class="mini-btn primary" onclick="toast('勒索专杀已启动（演示）')">启动</button></div>
           <div class="mod-card"><div class="ico-wrap" style="background:var(--amber-soft);color:var(--amber)"><svg class="ico" style="width:18px;height:18px"><use href="#i-folder"/></svg></div>
             <div class="info"><div class="name">共享目录挖矿专杀</div><div class="desc">扫描共享文件夹内可疑矿池脚本与定时任务</div></div>
@@ -375,7 +375,7 @@
     <div class="side-col">
       <div class="side-title"><svg class="ico"><use href="#i-shield"/></svg>安全推荐：</div>
       <div class="rec-item"><span class="bullet"></span><span class="txt">实时保护已开启</span><span class="act" data-goto="pg-realtime">更改设置</span></div>
-      <div class="rec-item"><span class="bullet"></span><span class="txt">勒索防护已开启</span><span class="act" data-goto="pg-realtime">更改设置</span></div>
+      <div class="rec-item"><span class="bullet"></span><span class="txt">恶意软件防护运行正常</span><span class="act" data-goto="pg-realtime">查看详情</span></div>
       <div class="rec-item hot"><span class="bullet"></span><span class="txt">发现 <b>3 个高危漏洞</b></span><span class="act" data-goto="pg-vuln">立即修复</span></div>
       <div class="rec-item hot"><span class="bullet"></span><span class="txt"><b>2 个共享目录权限偏宽</b></span><span class="act" data-goto="pg-share">去处理</span></div>
       <div class="rec-item"><span class="bullet"></span><span class="txt">系统异常不能上网？</span><span class="act" onclick="toast('网络诊断已启动（演示）')">立即诊断</span></div>
@@ -396,7 +396,7 @@
     <span class="st">病毒库版本：<b>2026.12.14.1144</b></span>
     <span class="st ok"><svg class="ico"><use href="#i-db"/></svg>病毒库检测正常</span>
     <span class="spacer"></span>
-    <span class="st">引擎：Elastic Defend 9.2 · 监听 127.0.0.1</span>
+    <span class="st">引擎：本地防护引擎 · 监听 127.0.0.1</span>
   </div>
 </div>
 
@@ -459,15 +459,21 @@ document.querySelectorAll('.scan-btn').forEach(btn => btn.addEventListener('clic
 
 /* ---- 实时保护模块卡片 ---- */
 const modules = [
-  ['恶意软件防护','Elastic Defend · 实时文件拦截',true],
-  ['勒索软件防护','行为检测 + 受保护目录',true],
-  ['恶意行为监控','进程异常行为分析',true],
-  ['内存威胁防护','无文件攻击检测',true],
-  ['设备控制','USB 接入管控',true],
-  ['防篡改保护','防护自保护开关',false],
-  ['共享访问扫描','SMB/NFS 共享目录实时扫描',true],
+  ['恶意软件防护','本地引擎 · 实时文件拦截',true],
+  ['共享访问扫描','SMB/NFS 共享目录与自定义路径扫描',true],
 ];
 const grid = $('modGrid');
+grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(360px, 1fr))';
+const renderModSummary = () => {
+  const on = modules.filter(m => m[2]).length;
+  const el = $('modSummary');
+  el.textContent = '';
+  const b = document.createElement('b');
+  b.textContent = `${on} / ${modules.length}`;
+  el.appendChild(b);
+  el.appendChild(document.createTextNode(on === modules.length ? ' 防护模块运行中，实时保护已全面开启。' : ` 防护模块运行中，有 ${modules.length - on} 项已关闭。`));
+};
+renderModSummary();
 modules.forEach(([name, desc, on]) => {
   const c = document.createElement('div');
   c.className = 'mod-card' + (on ? '' : ' off');
